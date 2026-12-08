@@ -34,7 +34,7 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 </style>
 <header class="band top"><div class="wrap">
   <h1>Minhas folgas no Google Agenda</h1>
-  <p>Escolha sua turma, confira no calendário e baixe o arquivo para colocar no seu Google Agenda.</p>
+  <p>Coloque as folgas da sua turma no Google Agenda, com aviso na véspera.</p>
 </div></header>
 
 <style>
@@ -68,6 +68,40 @@ input[type=date],input[type=text],select{width:100%;min-height:44px;padding:8px 
 .adv{margin:4px 0 0;border-top:1px solid var(--line);padding-top:8px}.adv summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;color:var(--mut);font-weight:600}
 .adv[open] summary{margin-bottom:10px}
 </style>
+
+<style>
+.direct{padding-top:clamp(24px,4vw,40px);padding-bottom:0}
+.dbox{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;background:var(--card);border:2px solid var(--a);border-radius:18px;padding:clamp(18px,3vw,28px)}
+@media(max-width:760px){.dbox{grid-template-columns:minmax(0,1fr)}}
+.dbox h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
+.dbox p{margin:0 0 14px;color:var(--mut)}
+.dbtn{display:flex;align-items:center;justify-content:center;min-height:56px;padding:12px 20px;border-radius:14px;background:var(--a);color:#fff;font:700 20px Outfit,Inter,sans-serif;text-decoration:none;text-align:center}
+.dbtn:hover{filter:brightness(1.05)}
+.unv{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px}
+.unv b.t{display:block;font-size:15px;margin-bottom:6px}
+.unv ol{margin:0;padding-left:20px}.unv li{margin:3px 0}
+.or{margin:clamp(22px,3vw,32px) 0 0;font:600 18px Outfit,Inter,sans-serif;color:var(--mut)}
+</style>
+<section class="band direct"><div class="wrap">
+  <div class="dbox">
+    <div>
+      <h2>Adicionar direto no Google Agenda</h2>
+      <p>Um toque, em qualquer celular ou computador. Cria a agenda “Folgas” separada, com todas as folgas e o lembrete na véspera.</p>
+      <a class="dbtn" href="https://script.google.com/macros/s/AKfycbyp9048kIVu4Ilc00ctgCnx2XrjY50LKnuJ9EOe9WDfeyRDHiAMkkUK16a--nCIc76H0A/exec" target="_blank" rel="noopener">Abrir e adicionar minhas folgas</a>
+    </div>
+    <div class="unv">
+      <b class="t">Na primeira vez vai aparecer “O Google não verificou este app”</b>
+      É normal, a ferramenta é interna da equipe. Faça assim:
+      <ol>
+        <li>Toque em <b>Avançado</b> (texto pequeno embaixo).</li>
+        <li>Toque em <b>Acessar Minhas Folgas (não seguro)</b>.</li>
+        <li>Toque em <b>Permitir</b>.</li>
+      </ol>
+      Use sua conta Gmail pessoal. Se der “sem acesso”, abra pelo celular ou numa janela anônima.
+    </div>
+  </div>
+  <p class="or">Ou, se preferir, gere o arquivo .ics abaixo:</p>
+</div></section>
 <main class="band"><div class="wrap grid">
 
 <section class="card" aria-labelledby="cfg">

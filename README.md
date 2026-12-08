@@ -19,6 +19,8 @@ Publicada no GitHub Pages direto da branch `main` (Settings › Pages › Deploy
 ### 2. Um botão que cria a agenda direto (`apps-script/`)
 App da Web do Google Apps Script. Cria a agenda "Folgas" na conta de quem acessa, com séries a cada 2 semanas e lembrete na véspera.
 
+Link publicado: https://script.google.com/macros/s/AKfycbyp9048kIVu4Ilc00ctgCnx2XrjY50LKnuJ9EOe9WDfeyRDHiAMkkUK16a--nCIc76H0A/exec (conta Gmail pessoal; contas do Workspace da empresa bloqueiam acesso de Gmail externo).
+
 **Primeira publicação (manual, uma vez):**
 1. script.google.com › Novo projeto, nome "Minhas Folgas".
 2. Cole `Code.gs`, crie o HTML `Index` e cole `Index.html`.
