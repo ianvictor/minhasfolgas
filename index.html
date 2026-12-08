@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minhas Folgas na Agenda</title>
+<meta name="claude:search" content="Gerador de folgas para escala alternada de semanas A e B. A pessoa marca os dias de folga de cada semana, escolhe a semana de início e o período, vê o calendário com as folgas destacadas e baixa um arquivo .ics para importar no Google Agenda, com lembrete opcional um dia antes. Parecido com um gerador de escala de trabalho ou calendário de plantão.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: prático, claro, de quem bate ponto — sem enfeite.
+   IDEA: a folha de escala pendurada no mural, com os dias de folga circulados.
+   PICTURE: calendário dos próximos meses com as folgas marcadas em laranja (A) e azul (B).
+   COLOUR and TYPE: céu #4fb3e8 como faixa, tinta #10223a, laranja #ff7a1a; Outfit + Inter.
+   LAYOUT: faixa de título, depois configuração à esquerda e calendário à direita; empilha no celular. */
+:root{color-scheme:light dark;--bg:light-dark(#f7fbfe,#0b1726);--card:light-dark(#fff,#12233a);--ink:light-dark(#10223a,#e8f1fa);--mut:light-dark(#4d6178,#9db2c9);--line:light-dark(#d9e5ef,#24405f);--sky:#4fb3e8;--a:#ff7a1a;--b:light-dark(#1f6fd1,#5aa2ff);--band:light-dark(#4fb3e8,#123a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff}
+.top h1{font-size:clamp(32px,5vw,50px)}
+.top p{margin:.6em 0 0;max-width:62ch;font-size:17px;opacity:.95}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>Minhas folgas no Google Agenda</h1>
+  <p>Marque os dias de folga da semana A e da semana B, confira no calendário e baixe o arquivo para importar na sua agenda. Funciona para qualquer turma.</p>
+</div></header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h2{font-size:22px;margin-bottom:14px}
+.f{margin:0 0 16px}
+.f>label,.f>.lb{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.f small{display:block;color:var(--mut);font-size:13px;margin-top:5px;line-height:1.4}
+input[type=date],input[type=text],select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.days label{position:relative;display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;user-select:none;background:var(--bg)}
+.days input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.days.wa input:checked+span{color:#fff}.days.wa label:has(input:checked){background:var(--a);border-color:var(--a);color:#fff}
+.days.wb label:has(input:checked){background:var(--b);border-color:var(--b);color:#fff}
+.days label:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.tag{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:6px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chk{display:flex;gap:10px;align-items:flex-start;min-height:44px;cursor:pointer;font-weight:600;font-size:15px}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--a);flex:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--a);color:#fff;font-weight:700;font-family:Outfit,Inter,sans-serif;font-size:19px;cursor:pointer}
+.btn:hover{filter:brightness(1.05)}
+.btn2{background:transparent;color:var(--ink);border:1px solid var(--line);min-height:44px;font-size:15px;font-family:Inter,sans-serif;font-weight:600;margin-top:10px}
+.msg{font-size:14px;margin-top:10px;min-height:1.4em}
+.preset{display:flex;gap:8px;flex-wrap:wrap}
+.preset button{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:14px;font-weight:600}
+</style>
+<main class="band"><div class="wrap grid">
+
+<section class="card" aria-labelledby="cfg">
+  <h2 id="cfg">Sua escala</h2>
+
+  <div class="f"><span class="lb">Modelo rápido</span>
+    <div class="preset">
+      <button type="button" data-p="t1">Turma 1 (A: Qua+Dom / B: Ter+Sáb)</button>
+      <button type="button" data-p="t2">Turma 2 (A: Sex+Dom / B: Qui+Sáb)</button>
+      <button type="button" data-p="limpar">Limpar</button>
+    </div>
+  </div>
+
+  <div class="f"><span class="lb"><span class="tag" style="background:var(--a)"></span>Folgas na semana A</span>
+    <div class="days wa" id="dA"></div>
+  </div>
+  <div class="f"><span class="lb"><span class="tag" style="background:var(--b)"></span>Folgas na semana B</span>
+    <div class="days wb" id="dB"></div>
+  </div>
+
+  <div class="f"><label for="ref">Uma data que cai numa semana A</label>
+    <input type="date" id="ref">
+    <small>Escolha qualquer dia de uma semana que você sabe que é A. As semanas alternam A, B, A, B a partir dela.</small>
+  </div>
+
+  <div class="f"><label for="ws">A semana começa na</label>
+    <select id="ws"><option value="1">Segunda-feira (seg a dom)</option><option value="0">Domingo (dom a sáb)</option></select>
+    <small>Isso muda qual domingo é A ou B. Confira no calendário ao lado se bate com a escala da empresa.</small>
+  </div>
+
+  <div class="f row2">
+    <div><label for="ini">De</label><input type="date" id="ini"></div>
+    <div><label for="fim">Até</label><input type="date" id="fim"></div>
+  </div>
+
+  <div class="f"><label for="tit">Nome na agenda</label>
+    <input type="text" id="tit" value="Folga" maxlength="60">
+  </div>
+
+  <div class="f">
+    <label class="chk"><input type="checkbox" id="al" checked> Lembrete 1 dia antes da folga</label>
+    <div id="alBox"><label for="alH" style="font-size:14px;font-weight:600">Horário do lembrete (na véspera)</label>
+      <select id="alH"></select></div>
+  </div>
+
+  <button class="btn" id="go" type="button">Gerar e baixar para o Google Agenda</button>
+  <div class="msg" id="msg" role="status"></div>
+</section>
+
+<section aria-labelledby="prev">
+  <style>
+  .sum{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline;margin-bottom:16px}
+  .sum h2{font-size:clamp(26px,3.4vw,36px)}
+  .sum p{margin:0;color:var(--mut)}
+  .nx{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--a);border-radius:12px;padding:12px 16px;margin-bottom:18px;font-weight:600}
+  .cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+  .m{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .m h3{font-size:17px;margin-bottom:8px;text-transform:capitalize}
+  .mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;font-size:13px}
+  .mg .h{color:var(--mut);font-weight:600;font-size:12px;padding:2px 0}
+  .mg .d{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;font-variant-numeric:tabular-nums}
+  .mg .A{background:var(--a);color:#fff;font-weight:700}
+  .mg .B{background:var(--b);color:#fff;font-weight:700}
+  .mg .t{outline:2px solid var(--ink);outline-offset:-2px}
+  .mg .o{opacity:.35}
+  .leg{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:14px 0 0}
+  .more{margin-top:14px}
+  </style>
+  <div class="sum"><h2 id="prev">Prévia das folgas</h2><p id="cnt"></p></div>
+  <div class="nx" id="nx"></div>
+  <div class="cal" id="cal"></div>
+  <div class="leg"><span><span class="tag" style="background:var(--a)"></span>Folga semana A</span><span><span class="tag" style="background:var(--b)"></span>Folga semana B</span><span><span class="tag" style="outline:2px solid var(--ink);outline-offset:-2px"></span>Hoje</span></div>
+  <button class="btn btn2 more" id="mais" type="button">Mostrar mais meses</button>
+</section>
+
+</div></main>
+
+<style>
+.how{border-top:1px solid var(--line)}
+.how h2{font-size:clamp(26px,3vw,34px);margin-bottom:18px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;counter-reset:s;padding:0;margin:0;list-style:none}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sky);color:#10223a;font-weight:700;font-family:Outfit,sans-serif;margin-bottom:10px}
+.steps b{display:block;margin-bottom:4px}
+.steps p{margin:0;font-size:15px;color:var(--mut)}
+.note{margin-top:18px;font-size:14px;color:var(--mut);max-width:80ch}
+#fb{display:none;margin-top:18px}
+#fb textarea{width:100%;height:160px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink)}
+</style>
+<section class="band how"><div class="wrap">
+  <h2>Como colocar no Google Agenda</h2>
+  <ol class="steps">
+    <li><b>Crie uma agenda “Folgas”</b><p>No computador, em calendar.google.com, clique no + ao lado de “Outras agendas” › Criar nova agenda. Assim fica fácil apagar tudo se a escala mudar.</p></li>
+    <li><b>Ative o lembrete da véspera</b><p>Abra as configurações da agenda “Folgas” › Notificações de eventos de dia inteiro › Adicionar: <b>1 dia antes</b>, no horário que quiser. O Google ignora lembretes de arquivos importados, por isso esse passo é necessário.</p></li>
+    <li><b>Importe o arquivo</b><p>Configurações › Importar e exportar › escolha o arquivo <b>folgas.ics</b> baixado e selecione a agenda “Folgas” › Importar.</p></li>
+    <li><b>Pronto no celular</b><p>As folgas aparecem no app do Google Agenda e o aviso chega na véspera. Se a escala mudar, exclua a agenda “Folgas” e gere de novo.</p></li>
+  </ol>
+  <p class="note">No iPhone (Calendário da Apple) e no Outlook o lembrete já vem dentro do arquivo. Nada é enviado para lugar nenhum: tudo é calculado no seu navegador.</p>
+  <div id="fb"><p class="note">Seu navegador não permitiu baixar o arquivo aqui. Copie o texto abaixo, cole num bloco de notas e salve como <b>folgas.ics</b>.</p>
+    <textarea id="ics" readonly></textarea>
+    <button class="btn btn2" id="cp" type="button" style="max-width:260px">Copiar texto</button></div>
+</div></section>
+
+<script>
+{
+const DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const DL=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=new Date();today.setHours(12,0,0,0);
+let months=4;
+
+function mkDays(box,name){const ord=[1,2,3,4,5,6,0];box.innerHTML=ord.map(i=>`<label><input type="checkbox" name="${name}" value="${i}" aria-label="${DL[i]}"><span>${DN[i]}</span></label>`).join('')}
+mkDays($('dA'),'a');mkDays($('dB'),'b');
+$('alH').innerHTML=Array.from({length:24},(_,h)=>`<option value="${h}"${h===18?' selected':''}>${pad(h)}:00</option>`).join('');
+
+const sel=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(i=>+i.value);
+const setSel=(n,arr)=>document.querySelectorAll(`input[name=${n}]`).forEach(i=>i.checked=arr.includes(+i.value));
+
+function weekStart(d,ws){return addD(d,-((d.getDay()-ws+7)%7))}
+function compute(){
+  const A=sel('a'),B=sel('b'),ws=+$('ws').value;
+  if(!$('ref').value||!$('ini').value||!$('fim').value)return{list:[]};
+  const r0=weekStart(parse($('ref').value),ws);
+  const ini=parse($('ini').value),fim=parse($('fim').value);
+  const list=[];const map={};
+  // calcula também alguns meses ao redor para a prévia
+  const pStart=new Date(ini.getFullYear(),ini.getMonth(),1,12);
+  const pEnd=new Date(ini.getFullYear(),ini.getMonth()+months,0,12);
+  const from=pStart<ini?pStart:ini, to=pEnd>fim?pEnd:fim;
+  for(let d=new Date(from);d<=to;d=addD(d,1)){
+    const w=Math.round((weekStart(d,ws)-r0)/864e5/7);
+    const wk=((w%2)+2)%2===0?'A':'B';
+    const off=(wk==='A'?A:B).includes(d.getDay());
+    if(off){map[iso(d)]=wk;if(d>=ini&&d<=fim)list.push({d:new Date(d),wk})}
+  }
+  return{list,map,ini,fim};
+}
+
+function render(){
+  save();
+  const {list,map,ini}=compute();
+  $('al').checked?$('alBox').style.display='':$('alBox').style.display='none';
+  if(!ini){$('cnt').textContent='Preencha as datas.';$('cal').innerHTML='';$('nx').textContent='';return}
+  $('cnt').textContent=list.length+' folgas no período';
+  const nx=list.find(x=>x.d>=today);
+  $('nx').textContent=nx?`Próxima folga: ${DL[nx.d.getDay()]}, ${nx.d.toLocaleDateString('pt-BR',{day:'numeric',month:'long'})} (semana ${nx.wk})`:'Nenhuma folga futura no período escolhido.';
+  const ws=+$('ws').value;const hd=ws===1?[1,2,3,4,5,6,0]:[0,1,2,3,4,5,6];
+  let html='';
+  for(let k=0;k<months;k++){
+    const m0=new Date(ini.getFullYear(),ini.getMonth()+k,1,12);
+    const lead=(m0.getDay()-ws+7)%7;const nd=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate();
+    let cells=hd.map(i=>`<div class="h">${DN[i][0]}</div>`).join('')+'<div></div>'.repeat(lead);
+    for(let i=1;i<=nd;i++){const d=new Date(m0.getFullYear(),m0.getMonth(),i,12);const k2=iso(d);const w=map[k2];
+      const out=d<parse($('ini').value)||d>parse($('fim').value);
+      cells+=`<div class="d${w?' '+w:''}${k2===iso(today)?' t':''}${w&&out?' o':''}"${w?` title="Folga semana ${w}"`:''}>${i}</div>`}
+    html+=`<div class="m"><h3>${m0.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</h3><div class="mg">${cells}</div></div>`;
+  }
+  $('cal').innerHTML=html;
+}
+
+function ics(){
+  const {list}=compute();const t=($('tit').value.trim()||'Folga').replace(/[\\;,]/g,m=>'\\'+m);
+  const al=$('al').checked,h=+$('alH').value;
+  const st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const f=d=>iso(d).replace(/-/g,'');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Minhas Folgas//PT-BR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Folgas','X-WR-TIMEZONE:America/Sao_Paulo'];
+  for(const x of list){
+    L.push('BEGIN:VEVENT',`UID:folga-${f(x.d)}@minhas-folgas`,`DTSTAMP:${st}`,`DTSTART;VALUE=DATE:${f(x.d)}`,`DTEND;VALUE=DATE:${f(addD(x.d,1))}`,`SUMMARY:${t}`,`DESCRIPTION:Folga da semana ${x.wk}`,'TRANSP:TRANSPARENT');
+    if(al){const mins=(24-h)*60;L.push('BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:Amanhã: ${t}`,`TRIGGER:-PT${Math.floor(mins/60)}H${mins%60?mins%60+'M':''}`,'END:VALARM')}
+    L.push('END:VEVENT');
+  }
+  L.push('END:VCALENDAR');return{text:L.join('\r\n')+'\r\n',n:list.length};
+}
+
+let dl=null;
+const dlP=window.claude?window.claude.use('downloads').then(x=>dl=x).catch(()=>null):Promise.resolve(null);
+$('go').addEventListener('click',async()=>{
+  const {text,n}=ics();
+  if(!n){$('msg').textContent='Nenhuma folga encontrada. Marque os dias e confira as datas.';return}
+  $('ics').value=text;
+  if(dl){try{await dl.save({filename:'folgas.ics',data:new Blob([text],{type:'text/calendar'})});$('msg').textContent=`Arquivo com ${n} folgas pronto. Agora siga os passos abaixo.`;$('fb').style.display='none';return}catch(e){}}
+  try{const u=URL.createObjectURL(new Blob([text],{type:'text/calendar'}));const a=document.createElement('a');a.href=u;a.download='folgas.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('msg').textContent=`Arquivo com ${n} folgas baixado. Agora siga os passos abaixo.`;return}catch(e){}
+  $('fb').style.display='block';$('msg').textContent=`${n} folgas geradas. Veja abaixo como salvar o arquivo.`;$('fb').scrollIntoView({behavior:'smooth'});
+});
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('ics').value);$('cp').textContent='Copiado!'}catch(e){$('ics').select()}});
+
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.p==='t1'){setSel('a',[3,0]);setSel('b',[2,6])}else if(b.dataset.p==='t2'){setSel('a',[5,0]);setSel('b',[4,6])}else{setSel('a',[]);setSel('b',[])}render()}));
+$('mais').addEventListener('click',()=>{months+=4;render()});
+document.addEventListener('input',render);document.addEventListener('change',render);
+
+const K='minhasFolgas.v1';
+function save(){try{localStorage.setItem(K,JSON.stringify({a:sel('a'),b:sel('b'),ref:$('ref').value,ws:$('ws').value,ini:$('ini').value,fim:$('fim').value,tit:$('tit').value,al:$('al').checked,alH:$('alH').value}))}catch(e){}}
+let s=null;try{s=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(s){setSel('a',s.a||[]);setSel('b',s.b||[]);$('ref').value=s.ref||'';$('ws').value=s.ws||'1';$('ini').value=s.ini||'';$('fim').value=s.fim||'';$('tit').value=s.tit||'Folga';$('al').checked=s.al!==false;$('alH').value=s.alH||'18'}
+else{setSel('a',[3,0]);setSel('b',[2,6]);$('ref').value=iso(today);$('ini').value=iso(today);$('fim').value=iso(addD(new Date(today.getFullYear()+1,today.getMonth(),today.getDate(),12),-1))}
+render();
+}
+</script>
+</body>
+</html>

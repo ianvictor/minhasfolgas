@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7fbfe;--card:#fff;--ink:#10223a;--mut:#4d6178;--line:#d9e5ef;--sky:#4fb3e8;--a:#ff7a1a;--b:#1f6fd1}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1726;--card:#12233a;--ink:#e8f1fa;--mut:#9db2c9;--line:#24405f;--b:#5aa2ff}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
+.top{background:var(--sky);color:#10223a;padding:28px max(5vw,16px)}
+.top h1{font-size:clamp(28px,5vw,42px)}
+.top p{margin:.5em 0 0;max-width:60ch}
+main{max-width:560px;margin:0 auto;padding:24px 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.lb{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.f{margin-bottom:16px}
+small{display:block;color:var(--mut);font-size:13px;margin-top:5px}
+input[type=date],input[type=text],select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.turmas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.turmas button{min-height:52px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.turmas button.on{border-color:var(--a);background:var(--a);color:#fff}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.days label{position:relative;display:grid;place-items:center;min-height:42px;border:1px solid var(--line);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;background:var(--bg)}
+.days input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.wa label:has(input:checked){background:var(--a);border-color:var(--a);color:#fff}
+.wb label:has(input:checked){background:var(--b);border-color:var(--b);color:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--a)}
+details summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.next{font-size:15px}
+.next li{margin:2px 0}
+.A{color:var(--a);font-weight:700}.B{color:var(--b);font-weight:700}
+.btn{width:100%;min-height:56px;border:0;border-radius:14px;background:var(--a);color:#fff;font:700 20px Outfit,Inter,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:wait}
+#msg{margin-top:14px;font-size:15px}
+.ok{background:#e7f8ee;color:#0d5c2e;border-radius:12px;padding:14px}
+.err{background:#fdeaea;color:#8a1c1c;border-radius:12px;padding:14px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Minhas folgas no Google Agenda</h1>
+  <p>Escolha sua turma e toque no botão. A agenda “Folgas” é criada na sua conta com o lembrete na véspera.</p>
+</header>
+<main>
+  <div class="card">
+    <div class="f"><span class="lb">Sua turma</span>
+      <div class="turmas">
+        <button type="button" data-t="1">Turma 1</button>
+        <button type="button" data-t="2">Turma 2</button>
+        <button type="button" data-t="0">Outra</button>
+      </div>
+    </div>
+
+    <details id="adv">
+      <summary>Ajustar dias e datas</summary>
+      <div class="f"><span class="lb">Folgas na semana A</span><div class="days wa" id="dA"></div></div>
+      <div class="f"><span class="lb">Folgas na semana B</span><div class="days wb" id="dB"></div></div>
+      <div class="f"><label class="lb" for="ref">Uma data que cai numa semana A</label><input type="date" id="ref">
+        <small>As semanas alternam A, B, A, B a partir dela.</small></div>
+      <div class="f"><label class="lb" for="ws">A semana começa na</label>
+        <select id="ws"><option value="1">Segunda-feira (seg a dom)</option><option value="0">Domingo (dom a sáb)</option></select></div>
+      <div class="f row2"><div><label class="lb" for="ini">De</label><input type="date" id="ini"></div>
+        <div><label class="lb" for="fim">Até</label><input type="date" id="fim"></div></div>
+      <div class="f"><label class="lb" for="tit">Nome do evento</label><input type="text" id="tit" value="Folga" maxlength="60"></div>
+    </details>
+
+    <div class="f" style="margin-top:12px">
+      <label class="chk"><input type="checkbox" id="al" checked> Lembrete 1 dia antes</label>
+      <select id="hora" aria-label="Horário do lembrete"></select>
+    </div>
+
+    <div class="f next"><span class="lb">Suas próximas folgas</span><ul id="prox" style="margin:0;padding-left:20px"></ul></div>
+
+    <button class="btn" id="go" type="button">Criar minha agenda de folgas</button>
+    <div id="msg" role="status"></div>
+  </div>
+  <small style="text-align:center">Se gerar de novo, a agenda “Folgas” antiga é substituída, sem duplicar.</small>
+</main>
+
+<script>
+{
+const DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const DL=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+// Turmas: dias de folga na semana A e na semana B (0=domingo ... 6=sábado)
+const TURMAS={1:{a:[3,0],b:[2,6]},2:{a:[5,0],b:[4,6]}};
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=new Date();today.setHours(12,0,0,0);
+
+function mk(box,n){box.innerHTML=[1,2,3,4,5,6,0].map(i=>`<label><input type="checkbox" name="${n}" value="${i}" aria-label="${DL[i]}">${DN[i]}</label>`).join('')}
+mk($('dA'),'a');mk($('dB'),'b');
+$('hora').innerHTML=Array.from({length:24},(_,h)=>`<option value="${h}"${h===18?' selected':''}>na véspera às ${pad(h)}:00</option>`).join('');
+const sel=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(i=>+i.value);
+const setSel=(n,a)=>document.querySelectorAll(`input[name=${n}]`).forEach(i=>i.checked=a.includes(+i.value));
+
+function pick(t){
+  document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
+  if(TURMAS[t]){setSel('a',TURMAS[t].a);setSel('b',TURMAS[t].b)}else{$('adv').open=true}
+  prev();
+}
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>pick(b.dataset.t)));
+
+const ws0=d=>{const ws=+$('ws').value;return addD(d,-((d.getDay()-ws+7)%7))};
+function prev(){
+  const A=sel('a'),B=sel('b');if(!$('ref').value||!$('ini').value)return;
+  const r0=ws0(parse($('ref').value)),out=[];
+  for(let d=parse($('ini').value);out.length<6&&d<=parse($('fim').value);d=addD(d,1)){
+    const w=((Math.round((ws0(d)-r0)/864e5/7)%2)+2)%2;
+    if((w?B:A).includes(d.getDay()))out.push(`<li>${DL[d.getDay()]}, ${d.toLocaleDateString('pt-BR',{day:'numeric',month:'short'})} <span class="${w?'B':'A'}">semana ${w?'B':'A'}</span></li>`);
+  }
+  $('prox').innerHTML=out.join('')||'<li>Nenhuma folga com esses dias.</li>';
+}
+document.addEventListener('change',prev);
+
+$('ref').value=iso(today);$('ini').value=iso(today);
+$('fim').value=iso(addD(new Date(today.getFullYear()+1,today.getMonth(),today.getDate(),12),-1));
+$('al').addEventListener('change',()=>$('hora').style.display=$('al').checked?'':'none');
+pick('1');
+
+$('go').addEventListener('click',()=>{
+  const cfg={a:sel('a'),b:sel('b'),ref:$('ref').value,ws:+$('ws').value,ini:$('ini').value,fim:$('fim').value,
+    nome:'Folgas',titulo:$('tit').value,lembrete:$('al').checked,hora:+$('hora').value,substituir:true};
+  $('go').disabled=true;$('go').textContent='Criando…';$('msg').innerHTML='';
+  google.script.run
+    .withSuccessHandler(r=>{
+      $('go').disabled=false;$('go').textContent='Criar minha agenda de folgas';
+      const m=document.createElement('div');m.className='ok';
+      m.textContent=`Pronto! Agenda “${r.nome}” criada com ${r.total} folgas. Abra o Google Agenda para ver.`;
+      const a=document.createElement('a');a.href='https://calendar.google.com/';a.textContent=' Abrir Google Agenda';a.target='_blank';m.appendChild(a);
+      $('msg').appendChild(m);
+    })
+    .withFailureHandler(e=>{
+      $('go').disabled=false;$('go').textContent='Criar minha agenda de folgas';
+      const m=document.createElement('div');m.className='err';m.textContent='Não deu certo: '+(e&&e.message||e);$('msg').appendChild(m);
+    })
+    .criarAgenda(cfg);
+});
+}
+</script>
+</body>
+</html>
