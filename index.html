@@ -60,6 +60,7 @@ input[type=date],input[type=text],select{width:100%;min-height:44px;padding:8px 
 .btn:hover{filter:brightness(1.05)}
 .btn2{background:transparent;color:var(--ink);border:1px solid var(--line);min-height:44px;font-size:15px;font-family:Inter,sans-serif;font-weight:600;margin-top:10px}
 .msg{font-size:14px;margin-top:10px;min-height:1.4em}
+.warn{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:light-dark(#fff3e8,#2a1e12);border:1px solid light-dark(#ffd2ad,#5a3a1c);font-size:14px;line-height:1.45}.warn a{color:inherit;font-weight:600}
 .turmas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .turmas button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer;text-align:left}
 .turmas b{font-family:Outfit,Inter,sans-serif;font-size:19px}.turmas span{font-size:13px;color:var(--mut)}
@@ -111,6 +112,7 @@ input[type=date],input[type=text],select{width:100%;min-height:44px;padding:8px 
   <h2 style="margin-top:22px">3. Pronto</h2>
   <button class="btn" id="go" type="button" style="margin-top:12px">Gerar e baixar para o Google Agenda</button>
   <div class="msg" id="msg" role="status"></div>
+  <p class="warn"><b>Importante:</b> importe o arquivo numa agenda separada chamada “Folgas”, e não na sua agenda principal. Assim, se a escala mudar, você apaga todas as folgas de uma vez sem mexer nos seus outros compromissos. <a href="#como">Veja como</a>.</p>
 </section>
 
 <section aria-labelledby="prev">
@@ -153,14 +155,16 @@ input[type=date],input[type=text],select{width:100%;min-height:44px;padding:8px 
 #fb{display:none;margin-top:18px}
 #fb textarea{width:100%;height:160px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink)}
 </style>
-<section class="band how"><div class="wrap">
+<section class="band how" id="como"><div class="wrap">
   <h2>Como colocar no Google Agenda</h2>
   <ol class="steps">
     <li><b>Crie uma agenda “Folgas”</b><p>No computador, em calendar.google.com, clique no + ao lado de “Outras agendas” › Criar nova agenda. Assim fica fácil apagar tudo se a escala mudar.</p></li>
     <li><b>Ative o lembrete da véspera</b><p>Abra as configurações da agenda “Folgas” › Notificações de eventos de dia inteiro › Adicionar: <b>1 dia antes</b>, no horário que quiser. O Google ignora lembretes de arquivos importados, por isso esse passo é necessário.</p></li>
     <li><b>Importe o arquivo</b><p>Configurações › Importar e exportar › escolha o arquivo <b>folgas.ics</b> baixado e selecione a agenda “Folgas” › Importar.</p></li>
-    <li><b>Pronto no celular</b><p>As folgas aparecem no app do Google Agenda e o aviso chega na véspera. Se a escala mudar, exclua a agenda “Folgas” e gere de novo.</p></li>
+    <li><b>Pronto no celular</b><p>As folgas aparecem no app do Google Agenda e o aviso chega na véspera.</p></li>
+    <li><b>Para apagar tudo de uma vez</b><p>No computador, passe o mouse sobre a agenda “Folgas” na lista da esquerda › três pontinhos › Configurações e compartilhamento › role até o fim › <b>Remover agenda › Excluir</b>. Todas as folgas somem juntas e sua agenda principal não é afetada. Se a escala mudar, faça isso e gere de novo.</p></li>
   </ol>
+  <p class="note">Se você importou na agenda principal por engano, as folgas ficam misturadas com seus outros eventos e precisam ser apagadas uma por uma. Por isso use sempre a agenda “Folgas”.</p>
   <p class="note">No iPhone (Calendário da Apple) e no Outlook o lembrete já vem dentro do arquivo. Nada é enviado para lugar nenhum: tudo é calculado no seu navegador.</p>
   <div id="fb"><p class="note">Seu navegador não permitiu baixar o arquivo aqui. Copie o texto abaixo, cole num bloco de notas e salve como <b>folgas.ics</b>.</p>
     <textarea id="ics" readonly></textarea>
