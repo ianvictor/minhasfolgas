@@ -14,7 +14,7 @@ Para adicionar uma turma, edite `TURMAS` em `apps-script/Index.html` e os botõe
 ## Duas versões
 
 ### 1. Página com arquivo .ics (`index.html`)
-Publicada no GitHub Pages pelo workflow `pages.yml`. A pessoa gera e baixa `folgas.ics` e importa no Google Agenda. O lembrete da véspera precisa ser configurado na própria agenda (o Google ignora lembretes de arquivos importados).
+Publicada no GitHub Pages direto da branch `main` (Settings › Pages › Deploy from a branch › main / root). Link: https://ianvictor.github.io/minhasfolgas/ A pessoa gera e baixa `folgas.ics` e importa no Google Agenda. O lembrete da véspera precisa ser configurado na própria agenda (o Google ignora lembretes de arquivos importados).
 
 ### 2. Um botão que cria a agenda direto (`apps-script/`)
 App da Web do Google Apps Script. Cria a agenda "Folgas" na conta de quem acessa, com séries a cada 2 semanas e lembrete na véspera.
