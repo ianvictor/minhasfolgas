@@ -57,11 +57,11 @@ details summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;alig
     </div>
 
     <details id="adv">
-      <summary>Ajustar dias e datas</summary>
+      <summary>Minha turma não está aqui / ajustar</summary>
       <div class="f"><span class="lb">Folgas na semana A</span><div class="days wa" id="dA"></div></div>
       <div class="f"><span class="lb">Folgas na semana B</span><div class="days wb" id="dB"></div></div>
-      <div class="f"><label class="lb" for="ref">Uma data que cai numa semana A</label><input type="date" id="ref">
-        <small>As semanas alternam A, B, A, B a partir dela.</small></div>
+      <div class="f"><label class="lb" for="ref">Início da escala (semana A)</label><input type="date" id="ref">
+        <small>A escala nova começou em 01/12/2026 com a semana A. Só mude se a empresa mudar.</small></div>
       <div class="f"><label class="lb" for="ws">A semana começa na</label>
         <select id="ws"><option value="1">Segunda-feira (seg a dom)</option><option value="0">Domingo (dom a sáb)</option></select></div>
       <div class="f row2"><div><label class="lb" for="ini">De</label><input type="date" id="ini"></div>
@@ -120,7 +120,7 @@ function prev(){
 }
 document.addEventListener('change',prev);
 
-$('ref').value=iso(today);$('ini').value=iso(today);
+$('ref').value='2026-12-01';$('ini').value=iso(today);
 $('fim').value=iso(addD(new Date(today.getFullYear()+1,today.getMonth(),today.getDate(),12),-1));
 $('al').addEventListener('change',()=>$('hora').style.display=$('al').checked?'':'none');
 pick('1');

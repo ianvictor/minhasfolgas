@@ -34,7 +34,7 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 </style>
 <header class="band top"><div class="wrap">
   <h1>Minhas folgas no Google Agenda</h1>
-  <p>Marque os dias de folga da semana A e da semana B, confira no calendário e baixe o arquivo para importar na sua agenda. Funciona para qualquer turma.</p>
+  <p>Escolha sua turma, confira no calendário e baixe o arquivo para colocar no seu Google Agenda.</p>
 </div></header>
 
 <style>
@@ -60,55 +60,56 @@ input[type=date],input[type=text],select{width:100%;min-height:44px;padding:8px 
 .btn:hover{filter:brightness(1.05)}
 .btn2{background:transparent;color:var(--ink);border:1px solid var(--line);min-height:44px;font-size:15px;font-family:Inter,sans-serif;font-weight:600;margin-top:10px}
 .msg{font-size:14px;margin-top:10px;min-height:1.4em}
-.preset{display:flex;gap:8px;flex-wrap:wrap}
-.preset button{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:14px;font-weight:600}
+.turmas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.turmas button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer;text-align:left}
+.turmas b{font-family:Outfit,Inter,sans-serif;font-size:19px}.turmas span{font-size:13px;color:var(--mut)}
+.turmas button.on{border-color:var(--a);background:var(--a);color:#fff}.turmas button.on span{color:#fff}
+.adv{margin:4px 0 0;border-top:1px solid var(--line);padding-top:8px}.adv summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;color:var(--mut);font-weight:600}
+.adv[open] summary{margin-bottom:10px}
 </style>
 <main class="band"><div class="wrap grid">
 
 <section class="card" aria-labelledby="cfg">
-  <h2 id="cfg">Sua escala</h2>
+  <h2 id="cfg">1. Qual é a sua turma?</h2>
 
-  <div class="f"><span class="lb">Modelo rápido</span>
-    <div class="preset">
-      <button type="button" data-p="t1">Turma 1 (A: Qua+Dom / B: Ter+Sáb)</button>
-      <button type="button" data-p="t2">Turma 2 (A: Sex+Dom / B: Qui+Sáb)</button>
-      <button type="button" data-p="limpar">Limpar</button>
+  <div class="f turmas">
+    <button type="button" data-p="t1"><b>Turma 1</b><span>Qua e Dom / Ter e Sáb</span></button>
+    <button type="button" data-p="t2"><b>Turma 2</b><span>Sex e Dom / Qui e Sáb</span></button>
+  </div>
+
+  <details class="adv" id="adv">
+    <summary>Minha turma não está aqui / ajustar</summary>
+    <div class="f"><span class="lb"><span class="tag" style="background:var(--a)"></span>Folgas na semana A</span>
+      <div class="days wa" id="dA"></div>
     </div>
-  </div>
+    <div class="f"><span class="lb"><span class="tag" style="background:var(--b)"></span>Folgas na semana B</span>
+      <div class="days wb" id="dB"></div>
+    </div>
+    <div class="f"><label for="ref">Início da escala (semana A)</label>
+      <input type="date" id="ref">
+      <small>A escala nova começou em 01/12/2026 com a semana A. Só mude se a empresa mudar.</small>
+    </div>
+    <div class="f"><label for="ws">A semana começa na</label>
+      <select id="ws"><option value="1">Segunda-feira</option><option value="0">Domingo</option></select>
+    </div>
+    <div class="f row2">
+      <div><label for="ini">Gerar de</label><input type="date" id="ini"></div>
+      <div><label for="fim">Até</label><input type="date" id="fim"></div>
+    </div>
+    <div class="f"><label for="tit">Nome na agenda</label>
+      <input type="text" id="tit" value="Folga" maxlength="60">
+    </div>
+  </details>
 
-  <div class="f"><span class="lb"><span class="tag" style="background:var(--a)"></span>Folgas na semana A</span>
-    <div class="days wa" id="dA"></div>
-  </div>
-  <div class="f"><span class="lb"><span class="tag" style="background:var(--b)"></span>Folgas na semana B</span>
-    <div class="days wb" id="dB"></div>
-  </div>
-
-  <div class="f"><label for="ref">Uma data que cai numa semana A</label>
-    <input type="date" id="ref">
-    <small>Escolha qualquer dia de uma semana que você sabe que é A. As semanas alternam A, B, A, B a partir dela.</small>
-  </div>
-
-  <div class="f"><label for="ws">A semana começa na</label>
-    <select id="ws"><option value="1">Segunda-feira (seg a dom)</option><option value="0">Domingo (dom a sáb)</option></select>
-    <small>Isso muda qual domingo é A ou B. Confira no calendário ao lado se bate com a escala da empresa.</small>
-  </div>
-
-  <div class="f row2">
-    <div><label for="ini">De</label><input type="date" id="ini"></div>
-    <div><label for="fim">Até</label><input type="date" id="fim"></div>
-  </div>
-
-  <div class="f"><label for="tit">Nome na agenda</label>
-    <input type="text" id="tit" value="Folga" maxlength="60">
-  </div>
-
+  <h2 style="margin-top:22px">2. Quer aviso na véspera?</h2>
   <div class="f">
     <label class="chk"><input type="checkbox" id="al" checked> Lembrete 1 dia antes da folga</label>
     <div id="alBox"><label for="alH" style="font-size:14px;font-weight:600">Horário do lembrete (na véspera)</label>
       <select id="alH"></select></div>
   </div>
 
-  <button class="btn" id="go" type="button">Gerar e baixar para o Google Agenda</button>
+  <h2 style="margin-top:22px">3. Pronto</h2>
+  <button class="btn" id="go" type="button" style="margin-top:12px">Gerar e baixar para o Google Agenda</button>
   <div class="msg" id="msg" role="status"></div>
 </section>
 
@@ -120,7 +121,7 @@ input[type=date],input[type=text],select{width:100%;min-height:44px;padding:8px 
   .nx{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--a);border-radius:12px;padding:12px 16px;margin-bottom:18px;font-weight:600}
   .cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
   .m{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-  .m h3{font-size:17px;margin-bottom:8px;text-transform:capitalize}
+  .m h3{font-size:17px;margin-bottom:8px}
   .mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;font-size:13px}
   .mg .h{color:var(--mut);font-weight:600;font-size:12px;padding:2px 0}
   .mg .d{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;font-variant-numeric:tabular-nums}
@@ -206,10 +207,11 @@ function compute(){
 }
 
 function render(){
-  save();
+  save();mark();
   const {list,map,ini}=compute();
   $('al').checked?$('alBox').style.display='':$('alBox').style.display='none';
   if(!ini){$('cnt').textContent='Preencha as datas.';$('cal').innerHTML='';$('nx').textContent='';return}
+  if(!sel('a').length&&!sel('b').length){$('cnt').textContent='';$('nx').textContent='Escolha sua turma para ver as folgas.';$('cal').innerHTML='';return}
   $('cnt').textContent=list.length+' folgas no período';
   const nx=list.find(x=>x.d>=today);
   $('nx').textContent=nx?`Próxima folga: ${DL[nx.d.getDay()]}, ${nx.d.toLocaleDateString('pt-BR',{day:'numeric',month:'long'})} (semana ${nx.wk})`:'Nenhuma folga futura no período escolhido.';
@@ -222,7 +224,7 @@ function render(){
     for(let i=1;i<=nd;i++){const d=new Date(m0.getFullYear(),m0.getMonth(),i,12);const k2=iso(d);const w=map[k2];
       const out=d<parse($('ini').value)||d>parse($('fim').value);
       cells+=`<div class="d${w?' '+w:''}${k2===iso(today)?' t':''}${w&&out?' o':''}"${w?` title="Folga semana ${w}"`:''}>${i}</div>`}
-    html+=`<div class="m"><h3>${m0.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</h3><div class="mg">${cells}</div></div>`;
+    html+=`<div class="m"><h3>${(t=>t[0].toUpperCase()+t.slice(1))(m0.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))}</h3><div class="mg">${cells}</div></div>`;
   }
   $('cal').innerHTML=html;
 }
@@ -248,21 +250,22 @@ $('go').addEventListener('click',async()=>{
   if(!n){$('msg').textContent='Nenhuma folga encontrada. Marque os dias e confira as datas.';return}
   $('ics').value=text;
   if(dl){try{await dl.save({filename:'folgas.ics',data:new Blob([text],{type:'text/calendar'})});$('msg').textContent=`Arquivo com ${n} folgas pronto. Agora siga os passos abaixo.`;$('fb').style.display='none';return}catch(e){}}
-  try{const u=URL.createObjectURL(new Blob([text],{type:'text/calendar'}));const a=document.createElement('a');a.href=u;a.download='folgas.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('msg').textContent=`Arquivo com ${n} folgas baixado. Agora siga os passos abaixo.`;return}catch(e){}
+  if(!window.claude)try{const u=URL.createObjectURL(new Blob([text],{type:'text/calendar'}));const a=document.createElement('a');a.href=u;a.download='folgas.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('msg').textContent=`Arquivo com ${n} folgas baixado. Agora siga os passos abaixo.`;return}catch(e){}
   $('fb').style.display='block';$('msg').textContent=`${n} folgas geradas. Veja abaixo como salvar o arquivo.`;$('fb').scrollIntoView({behavior:'smooth'});
 });
 $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('ics').value);$('cp').textContent='Copiado!'}catch(e){$('ics').select()}});
 
-document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{
-  if(b.dataset.p==='t1'){setSel('a',[3,0]);setSel('b',[2,6])}else if(b.dataset.p==='t2'){setSel('a',[5,0]);setSel('b',[4,6])}else{setSel('a',[]);setSel('b',[])}render()}));
+const TURMAS={t1:{a:[3,0],b:[2,6]},t2:{a:[5,0],b:[4,6]}};
+function mark(){const A=sel('a').sort()+'',B=sel('b').sort()+'';document.querySelectorAll('[data-p]').forEach(b=>{const t=TURMAS[b.dataset.p];b.classList.toggle('on',t.a.slice().sort()+''===A&&t.b.slice().sort()+''===B)})}
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const t=TURMAS[b.dataset.p];setSel('a',t.a);setSel('b',t.b);render()}));
 $('mais').addEventListener('click',()=>{months+=4;render()});
 document.addEventListener('input',render);document.addEventListener('change',render);
 
-const K='minhasFolgas.v1';
+const K='minhasFolgas.v2';const INICIO='2026-12-01';
 function save(){try{localStorage.setItem(K,JSON.stringify({a:sel('a'),b:sel('b'),ref:$('ref').value,ws:$('ws').value,ini:$('ini').value,fim:$('fim').value,tit:$('tit').value,al:$('al').checked,alH:$('alH').value}))}catch(e){}}
 let s=null;try{s=JSON.parse(localStorage.getItem(K))}catch(e){}
-if(s){setSel('a',s.a||[]);setSel('b',s.b||[]);$('ref').value=s.ref||'';$('ws').value=s.ws||'1';$('ini').value=s.ini||'';$('fim').value=s.fim||'';$('tit').value=s.tit||'Folga';$('al').checked=s.al!==false;$('alH').value=s.alH||'18'}
-else{setSel('a',[3,0]);setSel('b',[2,6]);$('ref').value=iso(today);$('ini').value=iso(today);$('fim').value=iso(addD(new Date(today.getFullYear()+1,today.getMonth(),today.getDate(),12),-1))}
+if(s){setSel('a',s.a||[]);setSel('b',s.b||[]);$('ref').value=s.ref||INICIO;$('ws').value=s.ws||'1';$('ini').value=s.ini||'';$('fim').value=s.fim||'';$('tit').value=s.tit||'Folga';$('al').checked=s.al!==false;$('alH').value=s.alH||'18'}
+else{setSel('a',[]);setSel('b',[]);$('ref').value=INICIO;$('ini').value=iso(today);$('fim').value=iso(addD(new Date(today.getFullYear()+1,today.getMonth(),today.getDate(),12),-1))}
 render();
 }
 </script>
