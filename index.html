@@ -61,9 +61,12 @@ input[type=date],input[type=text],select{width:100%;min-height:44px;padding:8px 
 .btn2{background:transparent;color:var(--ink);border:1px solid var(--line);min-height:44px;font-size:15px;font-family:Inter,sans-serif;font-weight:600;margin-top:10px}
 .msg{font-size:14px;margin-top:10px;min-height:1.4em}
 .warn{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:light-dark(#fff3e8,#2a1e12);border:1px solid light-dark(#ffd2ad,#5a3a1c);font-size:14px;line-height:1.45}.warn a{color:inherit;font-weight:600}
-.turmas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.turmas{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.turmas em{font-style:normal;font-weight:600;color:var(--ink)}.turmas button.on em{color:#fff}
+.turmas .outro{border-style:dashed}
+.hint{margin:-4px 0 12px;font-size:14px;color:var(--mut)}
 .turmas button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer;text-align:left}
-.turmas b{font-family:Outfit,Inter,sans-serif;font-size:19px}.turmas span{font-size:13px;color:var(--mut)}
+.turmas b{font-family:Outfit,Inter,sans-serif;font-size:19px}.turmas span{font-size:14px;color:var(--mut)}
 .turmas button.on{border-color:var(--a);background:var(--a);color:#fff}.turmas button.on span{color:#fff}
 .adv{margin:4px 0 0;border-top:1px solid var(--line);padding-top:8px}.adv summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;color:var(--mut);font-weight:600}
 .adv[open] summary{margin-bottom:10px}
@@ -107,13 +110,15 @@ input[type=date],input[type=text],select{width:100%;min-height:44px;padding:8px 
 <section class="card" aria-labelledby="cfg">
   <h2 id="cfg">1. Qual é a sua turma?</h2>
 
+  <p class="hint">Escolha pelos <b>dias de folga</b>, não só pelo nome da turma. Confira se os dias abaixo batem com a escala que você recebeu.</p>
   <div class="f turmas">
-    <button type="button" data-p="t1"><b>Turma 1</b><span>Qua e Dom / Ter e Sáb</span></button>
-    <button type="button" data-p="t2"><b>Turma 2</b><span>Sex e Dom / Qui e Sáb</span></button>
+    <button type="button" data-p="t1"><b>Turma 1</b><span><em>Semana A:</em> quarta e domingo</span><span><em>Semana B:</em> terça e sábado</span></button>
+    <button type="button" data-p="t2"><b>Turma 2</b><span><em>Semana A:</em> sexta e domingo</span><span><em>Semana B:</em> quinta e sábado</span></button>
+    <button type="button" class="outro" id="outro"><b>Meus dias são outros</b><span>Marco eu mesmo os dias de folga da semana A e da semana B</span></button>
   </div>
 
   <details class="adv" id="adv">
-    <summary>Minha turma não está aqui / ajustar</summary>
+    <summary>Ajustar dias e datas</summary>
     <div class="f"><span class="lb"><span class="tag" style="background:var(--a)"></span>Folgas na semana A</span>
       <div class="days wa" id="dA"></div>
     </div>
@@ -284,7 +289,7 @@ function render(){
   const {list,map,ini}=compute();
   $('al').checked?$('alBox').style.display='':$('alBox').style.display='none';
   if(!ini){$('cnt').textContent='Preencha as datas.';$('cal').innerHTML='';$('nx').textContent='';return}
-  if(!sel('a').length&&!sel('b').length){$('cnt').textContent='';$('nx').textContent='Escolha sua turma para ver as folgas.';$('cal').innerHTML='';return}
+  if(!sel('a').length&&!sel('b').length){$('cnt').textContent='';$('nx').textContent='Escolha sua turma ou marque seus dias para ver as folgas.';$('cal').innerHTML='';return}
   $('cnt').textContent=list.length+' folgas no período';
   const nx=list.find(x=>x.d>=today);
   $('nx').textContent=nx?`Próxima folga: ${DL[nx.d.getDay()]}, ${nx.d.toLocaleDateString('pt-BR',{day:'numeric',month:'long'})} (semana ${nx.wk})`:'Nenhuma folga futura no período escolhido.';
@@ -329,8 +334,11 @@ $('go').addEventListener('click',async()=>{
 $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('ics').value);$('cp').textContent='Copiado!'}catch(e){$('ics').select()}});
 
 const TURMAS={t1:{a:[3,0],b:[2,6]},t2:{a:[5,0],b:[4,6]}};
-function mark(){const A=sel('a').sort()+'',B=sel('b').sort()+'';document.querySelectorAll('[data-p]').forEach(b=>{const t=TURMAS[b.dataset.p];b.classList.toggle('on',t.a.slice().sort()+''===A&&t.b.slice().sort()+''===B)})}
+function mark(){const A=sel('a').sort()+'',B=sel('b').sort()+'';let any=false;document.querySelectorAll('[data-p]').forEach(b=>{const t=TURMAS[b.dataset.p];const on=t.a.slice().sort()+''===A&&t.b.slice().sort()+''===B;if(on)any=true;b.classList.toggle('on',on)});$('outro').classList.toggle('on',!any&&(custom||A.length+B.length>0))}
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const t=TURMAS[b.dataset.p];setSel('a',t.a);setSel('b',t.b);render()}));
+let custom=false;
+$('outro').addEventListener('click',()=>{custom=true;setSel('a',[]);setSel('b',[]);$('adv').open=true;render();$('adv').scrollIntoView({behavior:'smooth',block:'start'})});
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{custom=false}));
 $('mais').addEventListener('click',()=>{months+=4;render()});
 document.addEventListener('input',render);document.addEventListener('change',render);
 
